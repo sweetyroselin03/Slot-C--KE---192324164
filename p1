@@ -1,0 +1,95 @@
+rules = [
+    (100, "R1", lambda f: f["days"] > 30,
+     "REJECT", "Return period exceeded 30 days"),
+
+    (95, "R2", lambda f: f["category"] == "non-returnable",
+     "REJECT", "Product category is non-returnable"),
+
+    (90, "R3", lambda f: f["condition"] == "used",
+     "REJECT", "Used products cannot be returned"),
+
+    (85, "R7", lambda f: f["value"] > 50000,
+     "ESCALATE", "High-value order needs verification"),
+
+    (80, "R8", lambda f: f["returns"] > 5,
+     "ESCALATE", "Customer has more than 5 past returns"),
+
+    (75, "R10", lambda f: f["reason"] == "missing accessories",
+     "ESCALATE", "Missing accessories need verification"),
+
+    (70, "R9", lambda f: 3 <= f["returns"] <= 5,
+     "ESCALATE", "Customer has multiple past returns"),
+
+    (65, "R11", lambda f: 8 <= f["days"] <= 30,
+     "ESCALATE", "Return requires manual verification"),
+
+    (60, "R4", lambda f: f["condition"] == "damaged",
+     "APPROVE", "Item is damaged"),
+
+    (55, "R5", lambda f: f["reason"] == "defective",
+     "APPROVE", "Product is defective"),
+
+    (50, "R6", lambda f: f["reason"] == "wrong product",
+     "APPROVE", "Wrong product was delivered"),
+
+    (45, "R12", lambda f: f["reason"] == "change of mind"
+     and f["days"] <= 7,
+     "APPROVE", "Change of mind within 7 days"),
+
+    (40, "R13", lambda f: f["condition"] == "unopened"
+     and f["days"] <= 30,
+     "APPROVE", "Unopened item within 30 days"),
+
+    (35, "R14", lambda f: f["condition"] == "unused"
+     and f["days"] <= 7,
+     "APPROVE", "Unused item within 7 days")
+]
+
+def evaluate_return(facts):
+
+    fired_rules = []
+
+    for priority, name, condition, decision, explanation in rules:
+        if condition(facts):
+            fired_rules.append(
+                (priority, name, decision, explanation)
+            )
+
+    if fired_rules:
+        fired_rules.sort(reverse=True)
+        selected = fired_rules[0]
+
+        final_decision = selected[2]
+    else:
+        final_decision = "ESCALATE"
+        selected = None
+
+    print("\n--- EXPERT SYSTEM REPORT ---")
+    print("Return Request Facts:", facts)
+
+    print("\nRules Fired:")
+    for rule in fired_rules:
+        print(rule[1], "-", rule[3])
+
+    print("\nFinal Decision:", final_decision)
+
+    if selected:
+        print("Reason:", selected[3])
+        print("Selected Rule:", selected[1])
+        print("Priority:", selected[0])
+    else:
+        print("Reason: No matching rule found.")
+
+    return final_decision
+
+request = {
+    "category": "electronics",
+    "days": 5,
+    "condition": "damaged",
+    "value": 12000,
+    "reason": "defective",
+    "returns": 1
+}
+
+# Execute expert system
+evaluate_return(request)

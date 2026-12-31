@@ -1,0 +1,28 @@
+facts = {"A", "D"}
+
+rules = [
+    ("R1", {"M", "A"}, "S"),
+    ("R2", {"D"}, "M")
+]
+
+print("Initial Facts:", facts)
+
+changed = True
+
+while changed:
+    changed = False
+
+    for name, conditions, result in rules:
+
+        if conditions.issubset(facts):
+            if result not in facts:
+                facts.add(result)
+                print(name, "fired:", result, "derived")
+                changed = True
+
+print("\nFinal Facts:", facts)
+
+if "S" in facts:
+    print("Result: Siren is ringing!")
+else:
+    print("Result: Siren is not ringing.")

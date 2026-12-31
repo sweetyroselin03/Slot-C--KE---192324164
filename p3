@@ -1,0 +1,19 @@
+grades = ['F', 'E', 'D', 'C', 'B', 'A', 'S']
+students = [3, 4, 5, 8, 9, 7, 4]
+
+total = sum(students)
+
+print("Total Students:", total)
+
+for grade, count in zip(grades, students):
+    percentage = (count / total) * 100
+    print(grade, ":", round(percentage, 2), "%")
+
+plt.pie(students,
+        labels=grades,
+        autopct='%1.1f%%',
+        startangle=90)
+
+plt.title("Percentage Distribution of Student Grades")
+plt.axis('equal')
+plt.show()
